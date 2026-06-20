@@ -1,0 +1,64 @@
+# ============================================================
+# A2A Multi-Agent RAG System — Main Configuration
+# ============================================================
+
+app:
+  port: 8000
+  log_level: INFO
+  log_dir: ./logs
+
+# Layer 1: BM25
+bm25:
+  threshold: 0.8            # Softmax 归一化后阈值
+  top_n: 5                  # 候选数
+
+# Layer 2: A2A Agent
+a2a:
+  max_iterations: 2          # 问题优化最大迭代轮次
+  enable_context_augment: true
+
+# Layer 3: Milvus
+milvus:
+  collection_name: rag_documents
+  top_k: 10
+  similarity_metric: IP      # Inner Product (cosine with normalized vectors)
+  embedding_dim: 512
+
+# Layer 4: LLM (OpenAI-compatible API)
+llm:
+  # API mode (DeepSeek / OpenAI / vLLM / Ollama)
+  api_key: ""                     # override via DEEPSEEK_API_KEY env var
+  base_url: https://api.deepseek.com/v1
+  model_name: deepseek-chat
+  # Local mode (fallback, if API key not set)
+  model_path: ./models/Qwen2.5-7B-Instruct
+  embedding_model_path: ./models/bge-small-zh-v1.5
+  device: cpu
+  load_in_4bit: true
+  max_new_tokens: 1024
+  temperature: 0.7
+
+# Middleware Connections (override via .env)
+mysql:
+  host: localhost
+  port: 3306
+  user: root
+  password: root
+  database: rag_db
+  charset: utf8mb4
+
+redis:
+  host: localhost
+  port: 6380
+  password: rag_redis_2024
+  db: 0
+  ttl_seconds: 3600
+
+milvus_conn:
+  host: localhost
+  port: 19531
+
+# Permission Levels
+permissions:
+  levels: [1, 2, 3, 4, 5]    # 1=public, 5=top_secret
+  default_level: 1
